@@ -1,0 +1,856 @@
+%==============================================================================
+%  Marine Resource Economics — Preliminary draft
+%  Jara & Arche — Ex-vessel price formation, Chilean small pelagics
+%  English body, MRE formatting (double-spaced, unnumbered sections,
+%  endnotes, Chicago author-date refs, tables & figures at the end).
+%==============================================================================
+\documentclass[11pt]{article}
+
+%------------------------------------------------------------------ packages ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{csquotes}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{endnotes}
+\let\footnote=\endnote
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[nottoc]{tocbibind}
+\usepackage[backend=biber,style=chicago-authordate,natbib=true]{biblatex}
+\usepackage[hidelinks]{hyperref}
+
+%------------------------------------------------------------------- layout ---
+\geometry{margin=1in}
+\graphicspath{{figuras/}}
+\doublespacing
+\setlength{\parindent}{1.5em}
+
+% MRE: unnumbered sections
+\titleformat{\section}{\normalfont\Large\bfseries}{}{0em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{}{0em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{}{0em}{}
+\setcounter{secnumdepth}{0}
+
+% MRE: running head ≤ 50 characters
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[R]{\small\textsc{Ex-Vessel Price in Chilean Small Pelagics}}
+\fancyfoot[C]{\thepage}
+
+\addbibresource{bibliografia-2-2.bib}
+
+\newcommand{\note}[2]{%
+  \par\vspace{0.5ex}
+  \begin{minipage}{#1}\footnotesize\textit{Notes:} #2\end{minipage}%
+}
+
+%============================================================== title page ===
+\title{Inverse Demand and Ex-Vessel Price Formation\\
+       in Chile's Small Pelagic Fishery}
+\author{%
+  Arnol Arche\\\textit{\normalsize Universidad de Concepci\'on}
+  \and
+  Ricardo Jara\\\textit{\normalsize Universidad de Concepci\'on}
+}
+\date{\today}
+
+\def\acknowledgements{%
+  We thank Felipe Quezada-Escalona for supervision, ANID's FONDECYT de
+  Iniciaci\'on Project No.\ 11250223 for financial support, and the Instituto
+  de Fomento Pesquero (IFOP) for data access. The authors declare no conflicts
+  of interest. Generative AI was used only for language editing; all
+  analytical results, references, and data handling are the authors' sole
+  responsibility, as required by MRE's AI-use policy.}
+
+\hypersetup{
+  pdftitle  = {Inverse Demand and Ex-Vessel Price Formation in Chile's Small Pelagic Fishery},
+  pdfauthor = {Arnol Arche, Ricardo Jara},
+}
+
+%==============================================================================
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+% ------------------------------------------------------------------- abstract
+\begin{abstract}\noindent
+We estimate the inverse price flexibility for the common sardine--anchoveta
+complex in central-southern Chile using a plant-month panel of the reduction
+industry (427 observations, 16 plants, 2012--2024), instrumenting landings
+with sardine biomass and the TAC. The estimated flexibility is $-0.193$: a
+10\% increase in landings is associated with a 1.9\% lower price. Instruments
+are weak and vary only across years, so inference is fragile: the
+Anderson-Rubin interval is $[-0.605,\,-0.090]$, but a year-cluster wild
+bootstrap does not reject $\gamma=0$ at 5\% ($p=0.078$). Pass-through from the
+international fishmeal price is partial. The sign is stable across
+specifications; the magnitude is imprecise and sensitive to a reporting
+anomaly in one plant during 2013.
+\end{abstract}
+
+\vspace{0.5em}
+\noindent\textit{Keywords:} anchoveta; ex-vessel price; fishmeal; inverse
+demand; pelagic fisheries; sardine; weak instruments.\\[0.3em]
+\noindent\textit{JEL codes:} C26; D43; Q22.
+
+\newpage
+
+% =============================================================================
+\section{Introduction}\label{sec:intro}
+% =============================================================================
+In central-southern Chile, the volume of small pelagic fish reaching
+processing plants depends largely on factors outside price control.\footnote{\acknowledgements} Catches of
+anchoveta (\textit{Engraulis ringens}), common sardine (\textit{Strangomera
+bentincki}), and jack mackerel (\textit{Trachurus murphyi}) follow ENSO
+oscillations, recruitment cycles, and long-run regime shifts
+\parencite{alheit2004,chavez2003}. Together with perishability and regulatory
+constraints, these factors imply that, within a month, landings respond
+little to the daily price \parencite{dresdner2014}. When supply is largely
+predetermined, prices adjust, and the natural tool is the inverse demand
+system \parencite{anderson1980}, whose empirical structure for perishables
+was developed by \textcite{barten1989} and \textcite{eales1994}. Treating
+prices as exogenous in this setting distorts the measurement of sector rents
+\parencite{gordon2015}.
+
+The ex-vessel price paid by reduction plants operates as a derived demand
+from the fishmeal market \parencite{asche2002}, Chile's second-largest
+extractive export line (US\$454.2 million in 2024, with China receiving
+61.3\% by volume; \cite{SUBPESCA2025informe}). The international fishmeal
+price is set mainly by Peru. Plants have fixed short-run intake capacity
+\parencite{dresdner2014} and face few buyers, so the effect of local
+landings on the beach price is not obvious yet is the magnitude that matters
+for evaluating quotas and rents.
+
+Inverse demand has been estimated for Gulf of Mexico fisheries
+\parencite{beach2001,park2004}, New England \parencite{lee2013}, European
+markets \parencite{klonaris2009,thong2012}, and tuna auctions
+\parencite{sun2017,sun2019}. With instrumental identification, the closest
+antecedent is \textcite{hammarlund2022wind}, who instrument Norwegian
+lobster demand with weather variables; in Chile, \textcite{penatorres2017}
+show that sea-surface temperature anomalies shift the fleet's targeting of
+jack mackerel. To the authors' knowledge, no IV estimate exists for the
+Southeast Pacific small pelagic reduction fishery, and any bioeconomic
+optimization model requires the derivative of price with respect to
+landings.
+
+Our objective is to estimate the inverse price flexibility
+$\gamma=\partial\ln p/\partial\ln h$ of the ex-vessel complex price with
+respect to local landings, and the level derivative $\partial P/\partial h$,
+an input for quota evaluation in a bioeconomic model. We test three
+hypotheses: that price responds inversely to local supply ($H_1$:
+$\gamma<0$); that fishmeal FOB pass-through is imperfect ($H_2$: $\beta<1$);
+and that jack mackerel landings affect the complex price via competition for
+processing capacity ($H_3$: $\delta\neq0$). We use a plant-month panel of the
+reduction industry (427 observations, 16 plants, 111 months from February
+2012 through June 2024), with plant fixed effects and landings instrumented
+by sardine biomass and the TAC. The estimated flexibility is $-0.193$: a
+10\% rise in landings is associated with a 1.9\% price decline. Because
+instruments are weak, inference rests on the Anderson-Rubin interval,
+$[-0.605,\,-0.090]$; a year-cluster wild bootstrap does not reject
+$\gamma=0$ at 5\% ($p=0.078$). FOB pass-through is partial, and excluding
+eight anomalous observations from one plant in 2013 reduces coefficient
+magnitude (with them, $-0.357$) without changing sign.
+
+The paper contributes an IV estimate of $\gamma$ on a plant-month panel,
+with weak-instrument robust inference and documented sensitivity to a data
+anomaly; a diagnosis of identification---interannual and driven mainly by
+assessed biomass, the authorized quota having no separate significant price
+effect; and policy parameters in levels, with their interval and a lower
+bound for the derived-demand elasticity.
+
+% =============================================================================
+\section{Theoretical Framework}\label{sec:theory}
+% =============================================================================
+\subsection{Inverse Demand and Flexibility}
+
+Inverse demand reverses the conventional Marshallian relation: price is
+modeled as a function of predetermined quantities \parencite{anderson1980},
+and \textcite{eales1994} extended the logic to the multispecies case. The
+central parameter is the inverse flexibility
+$\gamma=\partial\ln p/\partial\ln h$, the percentage price change from a 1\%
+change in landed quantity. It is a flexibility, not an elasticity: its
+reciprocal coincides with the elasticity only in the absence of cross
+effects \parencite{park1999}, and in general $1/|\gamma|$ is a lower bound
+on the elasticity in absolute value \parencite{houck1965}. The required
+condition is that supply be predetermined with respect to the contemporary
+price, which at the monthly horizon requires fixed plant capacity and a
+binding quota (see the First Stage and Identification section). Because monthly volume
+aggregates multi-day decisions and the data reject its exogeneity (see
+the Main Result section), predeterminedness is not assumed but imposed
+through instruments. The sign of the simultaneity bias depends on context:
+\textcite{hammarlund2022wind} document, for Norwegian lobster, that
+instrumenting attenuates the estimate without changing its sign.
+
+\subsection{Derived Demand, Aggregation, and Market Structure}
+\label{sec:derivada}
+
+The ex-vessel price is a derived demand: it reflects what plants are willing
+to pay for raw material given the transformed-product price, net of
+processing costs and margins \parencite{asche2002}. In its strong form, the
+Law of One Price predicts proportional comovement between local and FOB
+prices \parencite{fackler2001}:
+\begin{equation}\label{eq:lop}
+  \ln p_{\text{ex-vessel}} = \alpha + \beta \ln P_{\text{FOB}} + \varepsilon,
+\end{equation}
+where $\beta=1$ indicates perfect transmission and $0<\beta<1$ imperfect
+integration. International evidence rejects the strong form in the short
+run \parencite{asche2007,nielsen2005whitefish,squires2023manta}. Here the
+relevant FOB is set mainly by Peru, which accounts for 26--34\% of global
+fishmeal exports \parencite{oecd_fao2023}. The sectoral literature reports
+a beach-price convention of 11--13\% of the FOB, for jack mackerel
+\parencite{dresdner2014,kroetz2017}, which the FOB Pass-Through section contrasts
+with the marginal relation between the two prices. Imperfect FOB
+pass-through is thus expected ($H_2$).
+
+Collapsing the multispecies system to a single equation rests on the
+composite-commodity theorem \parencite{hicks1939,leontief1936}: if relative
+prices within a group remain constant, the group can be treated as a single
+good. The condition holds at the limit here, as sardine and anchoveta
+receive identical prices in 90.4\% of observations where a plant reports
+both (the Data section), and $\gamma$ is the own flexibility of the
+composite good. Jack mackerel is excluded from the aggregate and enters as
+a control, since it can press plant intake capacity in months of joint
+abundance ($H_3$).
+
+Two mechanisms predict $\gamma<0$ ($H_1$): oligopsony, in which fewer
+buyers depress the input price below the marginal revenue product
+\parencite{rubens2023}, and quasi-fixed short-run processing capacity,
+which shifts excess supply onto prices \parencite{dresdner2014}. The
+reduced form does not separate them: $\gamma<0$ is necessary but not
+sufficient for buyer power. The panel records 11 plants in 2012 and one in
+2024 (Figure 2), but the decline reflects IFOP reporting coverage and not
+concentration. Dynamically, oligopsony implies an increasingly negative
+slope while quasi-fixed capacity leaves it stable, which the Inference
+and Robustness section examines with limited power.
+
+% =============================================================================
+\section{Data}\label{sec:data}
+% =============================================================================
+\subsection{Sources and Coverage}
+
+The study covers Chile's central-southern macrozone (regions Valpara\'iso
+through Los Lagos) at monthly frequency, over a frame of 156 months
+(January 2012 through December 2024) with effective coverage of 111 months,
+February 2012 through June 2024; on average 3.8 plants report per month
+(median 4; minimum 1; maximum 10). Ex-vessel prices and industrial landings
+come from IFOP, artisanal landings from SERNAPESCA, acoustic sardine
+biomass from IFOP's annual assessments, and the complex TAC from SUBPESCA
+resolutions. The international fishmeal price (65\% protein) and the
+Peruvian FOB, used as external instrument for the Chilean FOB, come from
+the Central Bank of Chile's monthly series. Port-level oceanographic
+variables (GLORYS12V1 reanalysis) are used only in an alternative
+instrument scenario. Prices---including the FOB---are expressed in
+constant June-2024 pesos, deflated by INE's CPI.
+
+\subsection{Plant-Month Panel, Complex, and the 2013 Anomaly}
+\label{sec:anomalia}
+
+The panel joins the PRECIO and PROCESO sheets of IFOP's monitoring of the
+fishing and aquaculture industry and retains ANIMAL or MIXTA\_AH line plants
+in the macrozone with positive prices. The base filter yields 497
+plant-month observations and 17 plants; joining with PROCESO leaves 435 and
+16, as the dropped plant (NUI 1916) has 33 months of reported prices but no
+landings. We further exclude eight observations from plant NUI 90073 in
+2013: its complex prices, 191{,}270 to 517{,}387 nominal pesos per ton, and
+its jack mackerel prices that year are two to five times those of other
+plants and appear as such in the source, indicating a reporting artifact
+rather than a market price (see Appendix). The estimation sample is 427
+observations and 16 plants. In the main specification, the eight rows shift
+the coefficient to $-0.357$ (SE $0.116$; CI $[-0.586,\,-0.127]$) versus
+$-0.193$ without them: nearly double, with no change in sign or
+significance (Table 4).
+
+Common sardine and anchoveta receive identical prices in 90.4\% of
+observations where a plant reports both in the same month (208 of 230
+cases); in the remaining 22, the relative difference has a median of 0.78\%
+and a mean of 18.76\% in nominal pesos. We therefore treat them as a
+complex, with a volume-weighted average price and volume equal to the sum
+of industrial and artisanal landings, both sold to the same plants. Jack
+mackerel is recorded separately. Across 427 observations, the mean complex
+ex-vessel price is 162{,}543 pesos per ton, mean landings are 69{,}122
+tons, and the mean FOB is 1{,}529{,}893 pesos per ton; the ratio of means,
+$\bar P/\bar h=2.352$, sets the evaluation point for the level derivative.
+Table 8 in the Appendix reports panel statistics on the 435
+observations. Figure 1 shows that real price and landings vary across
+years and move in opposite directions, with noise and few plants from 2021.
+
+% =============================================================================
+\section{Empirical Strategy}\label{sec:strategy}
+% =============================================================================
+
+The specification is an inverse demand with plant fixed effects and
+instrumental variables:
+\begin{equation}\label{eq:iv}
+  \ln p_{pt} = \alpha_p + \gamma \ln h_{t}^{\text{complex}}
+             + \beta \ln P_{\text{FOB},t}
+             + \delta \ln h_{t}^{\text{mackerel}}
+             + \phi_1\,\mathrm{SIN}_t + \phi_2\,\mathrm{COS}_t
+             + \lambda\, t + \varepsilon_{pt},
+\end{equation}
+where $\ln p_{pt}$ is the real complex price at plant $p$ in month $t$,
+$h_t^{\text{complex}}$ is macrozonal landings, $P_{\text{FOB},t}$ the
+international fishmeal price, and $h_t^{\text{mackerel}}$ jack mackerel
+landings, controlling for the alternative processing line. Seasonal
+harmonics $\mathrm{SIN}_t$ and $\mathrm{COS}_t$ approximate the biological
+closure calendar set by SUBPESCA (e.g., D.Ex.\ 51-2016 for the
+central-south zone), and $\lambda t$ is a linear trend. Plant fixed effects
+$\alpha_p$ absorb permanent heterogeneity; quantity and external price do
+not vary across plants within a month. The parameter of interest is
+$\gamma$ ($H_1$); tests on $\beta$ ($H_2$) and $\delta$ ($H_3$) address the
+remaining hypotheses. Because price and quantity are jointly determined,
+landings are endogenous.
+
+Landings are instrumented with IFOP's annual acoustic sardine biomass and
+SUBPESCA's annual TAC. Biomass comes from methods independent of the
+first-sale market, and the TAC is an official resolution based on stock
+assessments, so both are assumed to affect price only through supplied
+volume; exclusion is conditional on $\ln h^{\text{mackerel}}$, which blocks
+the channel climate $\to$ jack mackerel size $\to$ reduction destination
+$\to$ capacity competition. Three alternative configurations are reported
+for sensitivity (the four original instruments, which add surface salinity
+and lagged SST; TAC alone; and the two annual instruments plus closures;
+Table 6). Because both instruments vary
+only across years, identification is interannual (see the First Stage
+and Identification section).
+
+The main variance matrix is Driscoll-Kraay \parencite{driscoll1998} with
+bandwidth 4. Since the regressor of interest does not vary within a month,
+clustering by plant ignores the relevant cross-plant dependence within
+months; the other matrices (by plant, by month, two-way, bandwidth 12, by
+year, and by plant and year) are reported for robustness (Table 3). Instrument strength is evaluated with the Montiel
+Olea-Pflueger effective $F$ \parencite{olea2013robust}, against its
+critical value (19.7 for 10\% maximum distortion of a 5\% Wald test and
+10.8 for 25\%); the Kleibergen-Paap statistic is reported for reference
+only. Because the effective $F$ falls below the threshold, the interval
+for $\gamma$ is Anderson-Rubin, computed by grid search over
+$\gamma_0\in[-2,2]$ with step $0.005$, which does not depend on first-stage
+strength; the point estimate (Driscoll-Kraay) and the interval therefore
+come from different procedures.
+
+The FOB price is treated as exogenous to the local price, since Chile does
+not move the world fishmeal market, and this is tested with a
+\textcite{riversvuong1988} control function: the Chilean FOB is
+instrumented with the Peruvian FOB, assumed excludable from the local
+equation, and the residual $\hat v_{\text{FOB}}$ is included in the main
+equation. Failure to reject does not establish exogeneity. Robustness
+covers the 2013 anomaly, instrument configurations, seven jack mackerel
+control treatments, year fixed effects, pre- and post-2020 partitions, and
+a specification weighted by processed raw material.
+
+% =============================================================================
+\section{Results}\label{sec:results}
+% =============================================================================
+
+\subsection{Main Result}\label{sec:principal}
+
+The main coefficient is $\hat\gamma=-0.193$ (Driscoll-Kraay SE $0.0738$;
+$p=0.009$), on 427 observations, 16 plants, and 111 months (Table 1): a
+10\% rise in complex landings is associated with a
+1.9\% price decline. Because instruments are weak (effective $F=7.27$,
+below the $19.7$ threshold), the reference interval is Anderson-Rubin,
+$[-0.605,\,-0.090]$, excluding zero; the Wald interval is kept for
+reference only. The robust Hansen $J$ does not reject overidentification
+($J=0.418$; $p=0.518$), though its power is low under weak instruments.
+OLS yields $-0.025$, an eightfold attenuation rather than a sign reversal,
+and the Wu-Hausman test rejects exogeneity of landings ($F=19.59$;
+$p=1.2\times10^{-5}$).
+
+\subsection{First Stage and Identification}\label{sec:interanual}
+
+Both instruments carry the expected sign and are significant (Table 2). Identification is interannual: the two
+instruments explain 98.6\% of the first-stage within $R^2$, and with year
+fixed effects they are absorbed and the model is unidentified (the
+numerical run returns $\hat\gamma=0.008$ with $F=1.93$, uninterpreted).
+Thus $\hat\gamma$ measures between-year fit and rests on 111 months of
+variation, not on 427 observations; leave-one-year-out estimates lie
+between $-0.279$ and $-0.155$. Port-level oceanographic instruments add no
+power (joint $F=0.16$; $p=0.86$) and double the Anderson-Rubin width
+($[-1.30,\,-0.09]$). The reduced form shows identification comes mostly
+from biomass (price coefficient $-0.125$; SE $0.031$; $p<0.001$), while
+the TAC coefficient ($-0.098$; SE $0.066$; $p=0.145$) is indistinguishable
+from zero: the TAC contributes to the first stage but has no separate
+significant effect on price.
+
+The quota is binding in most years: the ratio of industrial landings to
+TAC is at least 85\% in 11 of 13 years, with a median of 100.2\% (101.0\%
+with industrial-plus-artisanal totals; Table 7), the
+slack years being 2013 and 2024. Restricting to binding-quota years, the
+estimate is $-0.144$ (SE $0.108$), with an interval including zero, and
+slack years (38 observations, 35 effective) do not identify the parameter
+(first-stage interaction $F=0.32$). The between-regime equality test does
+not reject ($p=0.732$), but with that power it does not discriminate: it
+does not prove $\gamma$ is invariant to quota tightness.
+
+\subsection{Inference and Robustness}\label{sec:robustez}
+
+The other six variance matrices (by plant, by month, two-way, bandwidth 12,
+by year, and by plant and year) agree on the point estimate and reject the
+null at 5\% (Table 3), and the Driscoll-Kraay standard error
+is stable across bandwidths of 2--12 (from $0.067$ to $0.074$). The
+Anderson-Rubin interval with year clusters, $[-0.480,\,-0.120]$, is
+narrower than Driscoll-Kraay, which remains the reference as the most
+conservative. Using a year-cluster wild bootstrap under the null
+\parencite{cameron2008}, the $p$-value of $\gamma=0$ is $0.078$: rejection
+at 10\% but not at 5\%, and the interval reaches the grid edge ($-1.5$)
+without closing.
+
+Magnitude stays near $-0.19$ without the eight anomalous rows ($-0.192$
+with four instruments), in the core of plants with at least 30 observations
+($-0.201$), and under a strict ANIMAL-line filter ($-0.182$; $p=0.055$);
+with the eight rows the estimate is $-0.343$, even under the surgical
+filter ($-0.338$), which does not catch them since in six of the eight
+months ANIMAL-line raw material comfortably exceeds HUMANO-line. Table 4
+reports all variants.
+
+The jack mackerel control has a coefficient of $-0.032$ ($p=0.021$), but
+no usable exogeneity test was feasible: the mackerel TAC is annual and the
+linear trend absorbs its variance. Under seven treatments of the control,
+$\hat\gamma$ remains between $-0.178$ and $-0.199$ (Table 5). This leaves $H_3$ with weak support:
+$\hat\delta$ differs from zero only in the contemporaneous specification;
+with mackerel instrumented the coefficients are not significant ($-0.137$,
+$p=0.58$; $+0.066$, $p=0.16$), and lagged specifications are null, so we
+read it as conditional association, not causal effect.
+
+By period, $\hat\gamma=-0.218$ before 2020 ($n=352$; $p=0.014$) and
+$-0.020$ afterwards ($n=75$; $p=0.786$), almost the OLS value ($-0.025$),
+as expected with weak IV. The interaction ($+0.092$; $p=0.729$) does not
+reject equality, so the contrast does not discriminate between oligopsony
+and quasi-fixed capacity.
+
+\subsection{FOB Pass-Through}\label{sec:fob}
+
+The FOB enters with $\hat\beta_{\text{FOB}}=0.388$ (SE $0.164$; $p=0.019$),
+and perfect transmission is rejected ($t=-3.73$; $p=0.0002$). The bivariate
+relation gives $0.64$ in the panel and $0.53$ in the aggregated monthly
+series (Table 9). The ratio of means,
+$\bar P/\bar P_{\text{FOB}}=162{,}543/1{,}529{,}893=0.106$, is slightly
+below the conventional 11--13\% range, and the sample also rejects
+constancy of that ratio: since $\beta<1$, the $p/P_{\text{FOB}}$ ratio
+falls as the international price rises. To test exogeneity of the Chilean
+FOB we use the Peruvian FOB: the first stage yields $0.932$ ($t=11.06$;
+within $R^2=0.779$), and the control-function coefficient is $-0.105$
+($p=0.747$ under Driscoll-Kraay), so exogeneity is not rejected. In that
+regression $\hat\gamma=-0.183$ ($p=0.042$) and
+$\hat\beta_{\text{FOB}}=0.423$, versus $0.542$ under OLS.
+
+\subsection{Level Magnitudes}\label{sec:niveles}
+
+At the means in the Data section, the derivative is
+$\partial P/\partial h=\hat\gamma\cdot\bar P/\bar h=-0.193\times2.352\approx
+-0.45$ CLP per ton in June-2024 pesos, with a range of $-1.42$ to $-0.21$
+over the Anderson-Rubin interval. The raw-material-weighted version
+($\hat\gamma=-0.0862$; SE $0.0353$; $p=0.016$) gives $-0.20$ and is
+reported for reference, without effective $F$ or Anderson-Rubin interval;
+it is the slope of the representative ton, not the representative plant.
+By Houck's inequality \parencite{houck1965},
+$|e|\geq1/|\hat\gamma|=5.18$, and between $1.65$ and $11.11$ over the
+interval; this is a bound, not an estimate.
+
+Chaining $\hat\gamma$ with the TAC coefficient,
+$0.698\times(-0.193)=-0.135$ (delta SE $0.072$; interval $[-0.304,\,-0.017]$
+by Monte Carlo and $[-0.276,\,+0.007]$ by the delta method, which assumes
+independence between the two estimates): a 10\% TAC cut reduces landings
+by $7.09$\%, raises price by $1.43$\% ($0.2$--$3.3$\% by Monte Carlo), and
+reduces gross revenue by $5.76$\%, provided the quota is binding. The TAC
+reduced form ($-0.098$; $p=0.145$) is smaller than this product and
+indistinguishable from zero, so the price effect must be read with
+caution; the revenue effect rests mainly on the landings decline. The
+policy conclusion is stated on the Anderson-Rubin interval: every value
+satisfies $|f|<1$, so gross revenue falls when the quota tightens, and
+every value implies $|e|>1.65$; the year-cluster bootstrap, which does
+not close, does not guarantee this condition.
+
+% =============================================================================
+\section{Discussion and Conclusions}\label{sec:discusion}
+% =============================================================================
+
+The ex-vessel price of the sardine-anchoveta complex responds to local
+supply with a negative flexibility of about $-0.19$, and the sign holds
+across sample, inference, and instrument variants, except under year
+fixed effects where the model is unidentified. FOB pass-through is partial:
+the mean price ratio ($0.106$) is slightly below the 11--13\% convention
+and falls with the FOB, so plant derived demand is not perfectly integrated
+to the international market. The data do not distinguish oligopsony from
+quasi-fixed capacity (the Derived Demand subsection), and identification
+comes mostly from assessed biomass, as the authorized quota has no
+separate significant price effect.
+
+In sum, $H_1$ has moderate support: $\gamma<0$ under the Anderson-Rubin
+interval, but not at 5\% under the year-cluster bootstrap; $H_2$ holds,
+with pass-through of $0.388$; and $H_3$ has weak support. For policy, the
+paper supports a direction and an order of magnitude: cutting the quota
+reduces fleet gross revenue when $|\gamma|<1$, and the magnitude is known
+with low precision (the Level Magnitudes section).
+
+\subsection{Limitations}\label{sec:limitaciones}
+
+The main limitations are of identification. Instruments are weak, so the
+point estimate is only a reference, and they vary only across years: the
+parameter measures between-year adjustment, and with 13 years asymptotic
+inference is fragile. Standard errors with bandwidth 12, by year, and by
+plant-and-year are similar to Driscoll-Kraay, but the year-cluster wild
+bootstrap fails to reject $\gamma=0$ at 5\% and the interval does not
+close on the left. Because identification rests mostly on biomass,
+exclusion requires biomass not to affect price through other channels,
+such as size or quality. The landings/TAC ratio exceeds 100\% in several
+years (Table 7), so the TAC used may include supplementary
+quotas and carried-over balances; if these revisions respond to the market,
+the TAC would not be exogenous. The series is used as available, and
+separating the original from the amended decree is left for a later
+version. The magnitude depends on excluding eight observations from one
+plant in 2013 (the 2013 Anomaly subsection), and the exogeneity of the jack
+mackerel control could not be tested.
+
+There are scope limitations too. The panel is unbalanced: 45 of the 156
+frame months have no reports and, in the remaining 111, the median is four
+plants. The model is static; an error-correction model
+\parencite{klonaris2009} would separate short- and long-run FOB
+transmission. Exclusion of the Peruvian FOB from the local price equation
+is an assumption; the post-2020 subsample is small; and the reduced-form
+design does not distinguish oligopsony from quasi-fixed capacity, which
+would require marginal-cost and margin data along the value chain.
+
+% ----------------------------------------------------------------- endnotes ---
+\newpage
+\theendnotes
+
+% ------------------------------------------------------------- bibliography ---
+\newpage
+\printbibliography[title={References}]
+
+% =============================================================================
+% Appendix
+% =============================================================================
+\newpage
+\appendix
+\section{Supplementary Results}\label{sec:appendix}
+
+Plant NUI 90073 reports in 2013 complex prices from 191{,}270 to 517{,}387
+nominal pesos per ton, against the range 87{,}500--206{,}286 at the other
+eight active plants. The prices appear as such in the source, and in
+December 2013 the same plant reports jack mackerel at 492{,}418 pesos per
+ton, whereas in 2012 it reported 140{,}000--150{,}000: everything the plant
+reports that year is inflated, species by species.
+
+% =============================================================================
+% MRE: Tables (each on its own page, heading ABOVE, no vertical rules)
+% =============================================================================
+\newpage
+\section*{Tables}
+
+\begin{table}[htbp]
+  \caption{Main specification, inference, and diagnostics}\label{tab:principal}
+  \centering\small
+  \begin{tabular}{@{} lcc @{}}
+    \toprule
+    Statistic & Value & $p$ / threshold \\
+    \midrule
+    $\hat\gamma$ ($\ln h_{\text{complex}}$, instrumented) & $-0.193$ & $0.009$ \\
+    Driscoll--Kraay SE ($bw=4$)                           & $0.0738$ & --- \\
+    95\% Wald CI (reference)                              & $[-0.338,\,-0.049]$ & --- \\
+    \textbf{95\% Anderson--Rubin CI}                      & $\mathbf{[-0.605,\,-0.090]}$ & --- \\
+    Anderson--Rubin $F$ ($H_0{:}\gamma=0$)                & $10.96$ & $<0.001$ \\
+    Olea--Pflueger effective $F$                          & $7.27$  & threshold $\approx 19.7$ \\
+    Kleibergen--Paap $F$ (reference)                      & $7.57$  & --- \\
+    Hansen robust $J$                                     & $0.418$ & $0.518$ \\
+    Wu--Hausman (landings exogeneity)                     & $F=19.59$ & $1.2\times10^{-5}$ \\
+    $\hat\beta_{\text{FOB}}$                              & $+0.388$ (SE $0.164$) & $0.019$ \\
+    Wald $H_0{:}\beta_{\text{FOB}}=1$                     & $t=-3.73$ & $0.0002$ \\
+    Hausman on FOB ($\theta$ on $\hat v_{\text{FOB}}$)    & $-0.105$ & $0.747$ \\
+    $\hat\delta$ (jack mackerel landings)                 & $-0.032$ & $0.021$ \\
+    OLS $\hat\gamma$, same sample                         & $-0.025$ & --- \\
+    \bottomrule
+  \end{tabular}
+  \note{0.9\textwidth}{$N=427$; $G=16$ plants; $T=111$ months. Plant fixed
+  effects, seasonal harmonics, and linear trend. Instruments: sardine
+  biomass and complex TAC. Hansen $J$ has 1 d.f.; classical Sargan
+  $J=1.05$ ($p=0.305$). Under weak instruments the Wald CI lacks valid
+  coverage; the Anderson--Rubin interval is valid.}
+\end{table}
+
+\newpage
+\begin{table}[htbp]
+  \caption{First stage for complex landings}\label{tab:primera_etapa}
+  \centering\small
+  \begin{tabular}{@{} lcccc @{}}
+    \toprule
+    Variable & Coef. & SE (DK) & $p$ (DK) & SE (plant) \\
+    \midrule
+    \textit{Excluded instruments} & & & & \\
+    $\ln(\text{biomass}_{t-1}^{\text{sardine}})$ & $+0.504$ & $0.206$ & $0.016$ & $0.070$ \\
+    $\ln(\text{TAC}_t^{\text{complex}})$         & $+0.698$ & $0.261$ & $0.009$ & $0.097$ \\
+    \midrule
+    \textit{Included controls} & & & & \\
+    $\ln h_{it}^{\text{mackerel}}$ & $-0.173$ & $0.037$ & $<0.001$ & $0.028$ \\
+    $\mathrm{SEASON\_SIN}_t$       & $+1.377$ & $0.165$ & $<0.001$ & $0.109$ \\
+    $\mathrm{SEASON\_COS}_t$       & $+0.014$ & $0.105$ & $0.891$  & $0.049$ \\
+    Linear trend $t$               & $+0.008$ & $0.002$ & $0.001$  & $0.001$ \\
+    $\ln P_{\text{FOB},t}$         & $-0.296$ & $0.636$ & $0.642$  & $0.147$ \\
+    \midrule
+    \multicolumn{5}{@{}l}{Within $R^2=0.462$; Overall $R^2=0.520$} \\
+    \multicolumn{5}{@{}l}{Joint $F$ biomass $+$ TAC (DK) $=7.57$ ($p<0.001$); (plant cluster) $=69.74$ ($p<0.001$)} \\
+    \bottomrule
+  \end{tabular}
+  \note{0.9\textwidth}{Dependent variable: $\ln h_{it}^{\text{complex}}$.
+  $N=427$; $G=16$; $T=111$. Plant fixed effects. DK: Driscoll-Kraay with
+  bandwidth 4 (main); plant cluster reported for robustness. The DK Wald
+  $F$ is smaller than the plant-cluster $F$ because DK captures the
+  cross-month dependence that inflates the correct standard error relative
+  to plant clustering. The TAC coefficient ($0.698$) enters the TAC $\to$
+  price chaining in the Level Magnitudes section.}
+\end{table}
+
+\newpage
+\begin{table}[htbp]
+  \caption{Main estimate under seven variance matrices}\label{tab:vcov}
+  \centering\small
+  \begin{tabular}{@{} lccccc @{}}
+    \toprule
+    Variance matrix & $\hat{\gamma}$ & SE & $z$ & $p$ & 95\% CI \\
+    \midrule
+    \textbf{Driscoll--Kraay $bw=4$ (main)} & $-0.193$ & $0.0738$ & $-2.62$ & $0.009$ & $[-0.338,\,-0.049]$ \\
+    Plant cluster ($G=16$)                 & $-0.193$ & $0.0569$ & $-3.40$ & $0.001$ & $[-0.305,\,-0.082]$ \\
+    Month cluster                          & $-0.193$ & $0.0556$ & $-3.48$ & $0.001$ & $[-0.302,\,-0.084]$ \\
+    Two-way (plant \& month)               & $-0.193$ & $0.0685$ & $-2.82$ & $0.005$ & $[-0.328,\,-0.059]$ \\
+    Driscoll--Kraay $bw=12$                & $-0.193$ & $0.067$  & $-2.88$ & $0.004$ & $[-0.326,\,-0.061]$ \\
+    Year cluster ($G=13$)                  & $-0.193$ & $0.068$  & $-2.84$ & $0.005$ & $[-0.342,\,-0.044]$ \\
+    Two-way (plant \& year)                & $-0.193$ & $0.071$  & $-2.72$ & $0.007$ & $[-0.348,\,-0.038]$ \\
+    \midrule
+    \textbf{Anderson--Rubin (DK $bw=4$)}   & ---     & ---     & ---    & ---    & $\mathbf{[-0.605,\,-0.090]}$ \\
+    Anderson--Rubin, year cluster          & ---     & ---     & ---    & ---    & $[-0.480,\,-0.120]$ \\
+    Anderson--Rubin, wild bootstrap (year) & ---     & ---     & ---    & $0.078$ & $(\leq -1.5,\,+0.05]$ \\
+    \bottomrule
+  \end{tabular}
+  \note{0.9\textwidth}{$N=427$; $T=111$. The point estimate is identical
+  across the seven variants; only the variance matrix changes. The
+  Anderson--Rubin interval under Driscoll-Kraay is the widest and the main
+  reference; under year clustering it is tighter, but with 13 groups
+  asymptotic validity is approximate. The wild bootstrap ($B=1{,}999$;
+  grid $-1.5$ to $0.3$ by $0.025$) fails to close on the left; the $p$
+  corresponds to $\gamma=0$.}
+\end{table}
+
+\newpage
+\begin{table}[htbp]
+  \caption{Robustness and sensitivity of $\hat\gamma$}\label{tab:robustez}
+  \centering\small
+  \begin{adjustbox}{max width=\textwidth,center}
+    \begin{tabular}{@{} lcccccc @{}}
+      \toprule
+      Specification & $N$ & $G$ & $\hat\gamma$ & SE & $p$ & 95\% CI \\
+      \midrule
+      \textbf{Main (two instruments, DK)} & \textbf{427} & \textbf{16} & $\mathbf{-0.193}$ & $0.0738$ & $0.009$ & $[-0.338,\,-0.049]$ \\
+      \midrule
+      \multicolumn{7}{@{}l}{\textit{Sensitivity to the anomaly (four instruments, plant cluster)}} \\
+      A. Full sample (8 obs.\ of 90073 included) & 418 & 15 & $-0.343$ & $0.142$ & $0.030$ & $[-0.648,\,-0.039]$ \\
+      B. Strict: ANIMAL line only                & 260 & 11 & $-0.182$ & $0.084$ & $0.055$ & $[-0.370,\,+0.005]$ \\
+      C. Surgical (ANIMAL $>$ HUMANO)            & 401 & 15 & $-0.338$ & $0.134$ & $0.024$ & $[-0.625,\,-0.052]$ \\
+      D. Core: plants with $\geq 30$ obs.        & 293 & 6  & $-0.201$ & $0.056$ & $0.016$ & $[-0.340,\,-0.062]$ \\
+      E. Without the 8 anomalous obs.            & 410 & 15 & $-0.192$ & $0.065$ & $0.011$ & $[-0.331,\,-0.052]$ \\
+      \midrule
+      \multicolumn{7}{@{}l}{\textit{Other specifications on the final sample}} \\
+      Raw-material-weighted                      & 427 & 16 & $-0.0862$ & $0.0353$ & $0.016$ & --- \\
+      Main with the 8 obs.\ of 90073             & 435 & 16 & $-0.357$ & $0.116$ & $0.002$ & $[-0.586,\,-0.127]$ \\
+      Binding-quota years ($\geq 85$\%)          & 389 & --- & $-0.144$ & $0.108$ & $0.182$ & $[-0.358,\,+0.069]$ \\
+      Year fixed effects (not identified)        & --- & --- & \multicolumn{4}{c}{annual instruments absorbed; $F=1.93$} \\
+      \bottomrule
+    \end{tabular}
+  \end{adjustbox}
+  \note{0.95\textwidth}{Rows A--E use the four original instruments
+  (biomass, TAC, surface salinity, lagged SST) with plant clustering, on
+  the SST-filtered sample (410--418 observations); Kleibergen-Paap $F$ is
+  $44.19$, $61.91$, $51.75$, and $42.75$ in A, B, C, and E. The core (D)
+  has only six clusters and rank-5 variance, so it is a robustness line
+  rather than independent evidence of strength. In the binding-quota row
+  $p$ is computed from the standard error; its 389 observations plus 38
+  slack-year observations total 427. Alternative instrument configurations
+  appear in Table 6; mackerel treatments
+  in Table 5.}
+\end{table}
+
+\newpage
+\begin{table}[htbp]
+  \caption{Robustness of the headline under seven jack mackerel control
+           treatments}\label{tab:jurel_tratamientos}
+  \centering\small
+  \begin{tabular}{@{} lcc @{}}
+    \toprule
+    Mackerel treatment in Eq.\ (\ref{eq:iv}) & $\hat\gamma$ & Mackerel coefficient \\
+    \midrule
+    Contemporaneous (main)                              & $-0.193$ & $-0.032$ ($p=0.021$) \\
+    Instrumented with mackerel TAC, with trend          & $-0.178$ & $-0.137$ ($p=0.58$)   \\
+    Instrumented with mackerel TAC, no trend            & $-0.199$ & $+0.066$ ($p=0.16$)   \\
+    Lag $L1$ only                                        & $-0.193$ & $-0.0023$ ($p=0.84$) \\
+    Contemporaneous $+$ $L1$                             & $-0.193$ & $L1$ at $-0.0006$ ($p=0.96$) \\
+    $L1 + L2$                                            & $-0.190$ & none significant       \\
+    No mackerel control                                 & $-0.193$ & ---                     \\
+    \bottomrule
+  \end{tabular}
+  \note{0.9\textwidth}{The headline $\hat\gamma$ varies between $-0.178$
+  and $-0.199$ across seven alternative mackerel control treatments,
+  including full exclusion. No usable Hausman test exists: the mackerel
+  TAC is annual and mackerel landings are seasonal (median $63{,}300$ t in
+  January versus $400$ t in August), so the first stage is dominated by
+  the trend or collapses when a linear term is included. Robustness of
+  $\hat\gamma$ to these seven treatments is a stronger diagnostic than a
+  non-rejecting exogeneity test. Main specification: Driscoll-Kraay
+  $bw=4$, $N=427$, $G=16$ plants, corrected sample.}
+\end{table}
+
+\newpage
+\begin{table}[htbp]
+  \caption{Comparison of instrument scenarios on the headline}\label{tab:escenarios_instrumentos}
+  \centering\small
+  \begin{tabular}{@{} lcccl @{}}
+    \toprule
+    Instruments & $K$ & OP effective $F$ & Anderson--Rubin CI & Sargan $p$ \\
+    \midrule
+    Four originals (biomass, TAC, SO, SST\_L1) & 4 & $3.59$ & $[-1.30,\,-0.09]$ & $0.66$ \\
+    \textbf{Two annual (biomass, TAC)}         & 2 & $7.27$ & $[-0.605,\,-0.090]$ & $0.31$ \\
+    TAC only                                   & 1 & $8.24$ & $[-0.71,\,+0.02]$   & ---      \\
+    Two annual $+$ closures                    & 4 & $8.26$ & empty (global rejection) & $0.003$ \\
+    \bottomrule
+  \end{tabular}
+  \note{0.9\textwidth}{Driscoll-Kraay $bw=4$ in all four scenarios. The
+  Sargan column reports the classical $J$ in all four for comparability;
+  in the main configuration the robust Hansen $J$ under Driscoll-Kraay is
+  $0.418$ ($p=0.518$; Table 1). The main configuration
+  (two annual) is justified in the Empirical Strategy section by the
+  biomass--quota structural channel; the others are reported for
+  sensitivity. The four original instruments preserve the sign but widen
+  the Anderson--Rubin interval because of joint weakness (effective $F=
+  3.59$); with TAC only the interval includes zero; and closures as an
+  additional instrument are rejected by Sargan ($p=0.003$) and deliver
+  an empty AR set, indicating the instruments are not mutually
+  consistent. The annual pair \{biomass, TAC\} combines economic
+  justification, non-rejected overidentification (classical Sargan
+  $p=0.31$), and a bounded interval.}
+\end{table}
+
+\newpage
+\begin{table}[htbp]
+  \caption{Landings to TAC ratio, central-south complex, 2012--2024}\label{tab:tac_razon}
+  \centering\small
+  \begin{tabular}{@{} lrrrl @{}}
+    \toprule
+    Year & Landings (kt) & TAC (kt) & Ratio (\%) & Classification \\
+    \midrule
+    2012 & 921 & 1{,}041 & 88.4  & Binding \\
+    2013 & 275 &   660   & 41.8  & Slack \\
+    2014 & 599 &   547   & 109.5 & Binding \\
+    2015 & 496 &   454   & 109.3 & Binding \\
+    2016 & 352 &   360   & 97.6  & Binding \\
+    2017 & 396 &   389   & 101.7 & Binding \\
+    2018 & 401 &   313   & 128.1 & Binding \\
+    2019 & 472 &   471   & 100.2 & Binding \\
+    2020 & 427 &   491   & 86.9  & Binding \\
+    2021 & 514 &   559   & 91.9  & Binding \\
+    2022 & 439 &   426   & 103.0 & Binding \\
+    2023 & 605 &   334   & 180.8 & Binding \\
+    2024 & 248 &   352   & 70.5  & Slack \\
+    \midrule
+    Median & & & 100.2 & 11 of 13 years $\geq 85$\% \\
+    \bottomrule
+  \end{tabular}
+  \note{0.9\textwidth}{Industrial landings of the ANIMAL line (IFOP
+  PROCESO sheet), regions V--X and XIV--XVI. Complex TAC: industrial V--X
+  plus central-south artisanal, excluding by-catch, cessions, human
+  consumption, research, contingency, and handline. Ratios above 100\%
+  reflect supplementary quotas, uncaught balances carried from one year
+  to the next, and by-catch accounted for separately. A ratio with total
+  numerator and denominator (industrial plus artisanal) gives a median of
+  101.0\% and the same conclusions. The TAC series is used as available;
+  its revision is left for a later version. Source: authors' calculations
+  from SUBPESCA and IFOP.}
+\end{table}
+
+\newpage
+\begin{table}[htbp]
+  \caption{Descriptive statistics of main variables}\label{tab:desc}
+  \centering\small
+  \begin{adjustbox}{max width=\textwidth,center}
+    \begin{tabular}{@{} lrrrrrr @{}}
+      \toprule
+      Variable & $N$ & Mean & SD & Min & Median & Max \\
+      \midrule
+      \multicolumn{7}{@{}l}{\textit{Panel A: Ex-vessel prices (CLP/ton, June-2024 real)}} \\
+      Sardine                           & 463 & 201{,}465 & 193{,}908 & 13{,}253 & 160{,}952 & 1{,}465{,}719 \\
+      Anchoveta                         & 253 & 217{,}676 & 260{,}832 & 82{,}359 & 160{,}294 & 1{,}621{,}613 \\
+      Complex                           & 435 & 169{,}629 &  69{,}051 & 13{,}253 & 159{,}865 &   842{,}943 \\
+      \midrule
+      \multicolumn{7}{@{}l}{\textit{Panel B: Basic independent variables}} \\
+      Complex landings (ton)            & 435 &  68{,}467 &  62{,}465 &    137   &  43{,}913 &   253{,}726 \\
+      Fishmeal FOB (CLP/ton, real)      & 435 & 1{,}527{,}895 & 239{,}474 & 1{,}020{,}305 & 1{,}468{,}923 & 2{,}256{,}749 \\
+      \bottomrule
+    \end{tabular}
+  \end{adjustbox}
+  \note{0.85\textwidth}{Statistics on the 435 observations of the panel
+  before excluding the eight anomalous rows (estimation uses 427). Sardine
+  and anchoveta $N$ exceed 435 because they come from the base filter,
+  without joining PROCESO. Prices in June-2024 real pesos. The complex is
+  a volume-weighted average. The evaluation point for the level derivative
+  uses the means of the 427 estimation observations (Data section).
+  Source: authors' calculations from IFOP, 2012--2024.}
+\end{table}
+
+\newpage
+\begin{table}[htbp]
+  \caption{Bivariate pass-through: $\ln p$ on $\ln P_{\text{FOB}}$}\label{tab:fob_biv}
+  \centering\small
+  \begin{tabular}{@{} lcccccc @{}}
+    \toprule
+    Specification & $\hat\beta$ & SE & 95\% CI & $p$ & $R^2$ & $N$ \\
+    \midrule
+    Pooled panel, classical OLS & $0.636$ & $0.097$ & $[0.44,\,0.83]$ & $<0.001$ & $0.090$ & 435 \\
+    Panel, plant cluster        & $0.636$ & $0.101$ & $[0.42,\,0.85]$ & $<0.001$ & $0.090$ & 435 \\
+    Panel, period cluster       & $0.636$ & $0.128$ & $[0.38,\,0.89]$ & $<0.001$ & $0.090$ & 435 \\
+    Monthly aggregate, simple mean, NW & $0.545$ & $0.239$ & $[0.07,\,1.02]$ & $0.024$ & $0.174$ & 111 \\
+    Monthly aggregate, weighted, NW    & $0.528$ & $0.238$ & $[0.06,\,1.00]$ & $0.029$ & $0.173$ & 111 \\
+    \bottomrule
+  \end{tabular}
+  \note{0.9\textwidth}{No fixed effects, controls, or instruments. In
+  logs, a constant ratio implies a slope of 1. Rejection of $\beta=1$ is
+  comfortable in the panel specifications and marginal in the two
+  aggregated ones ($p$ between $0.05$ and $0.06$). The aggregated series
+  cover 111 of the 156 frame months; missing months are not imputed.}
+\end{table}
+
+% =============================================================================
+% MRE: Figures (each with brief legend beneath, no box)
+% =============================================================================
+\newpage
+\section*{Figures}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig_interanual.pdf}
+  \caption*{\textbf{Figure 1.} Real ex-vessel price and complex landings,
+  annual averages.}\label{fig:interanual}
+  \note{0.9\textwidth}{Both series are in logs, demeaned by plant. Hollow
+  circles indicate years with fewer than 20 plant-month observations.
+  Source: authors' calculations from IFOP and SERNAPESCA data.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_cobertura.pdf}
+  \caption*{\textbf{Figure 2.} Panel coverage: plant-month observations by
+  plant and year.}\label{fig:cobertura}
+  \note{0.9\textwidth}{Estimation sample (427 observations, 16 plants).
+  Each cell reports the number of months observed; the number in
+  parentheses below each year gives the number of plants with at least one
+  observation. Potential frame: 156 months; effective coverage: 111
+  months (February 2012 through June 2024). Source: IFOP, 2012--2024.}
+\end{figure}
+
+\end{document}
